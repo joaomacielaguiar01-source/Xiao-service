@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xiao Services | Power Leveling & Farm</title>
+    
+    <!-- Fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- VARIÁVEIS --- */
+        :root {
+            --primary: #00ffc8;    /* Verde Xiao Neon */
+            --primary-dim: #00bfa0;
+            --secondary: #5e2a84;  /* Roxo */
+            --bg-dark: #0b0d10;    /* Fundo */
+            --bg-card: #15191f;    
+            --text-main: #e0e6ed;
+            --text-muted: #94a3b8;
+            --header-height: 80px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* Transição mais suave */
+        }
+
+        /* --- SCROLLBAR PERSONALIZADA (PC) --- */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050505; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1a4d40; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary); 
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            padding-top: var(--header-height);
+            background-image: radial-gradient(circle at 50% 0%, rgba(0, 255, 200, 0.05), transparent 70%); /* Glow sutil no topo */
+        }
+
+        h1, h2, h3, .btn-primary {
+            font-family: 'Rajdhani', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* --- BACKGROUND FX --- */
+        #canvas-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; pointer-events: none; opacity: 0.4;
+        }
+
+        /* --- HEADER --- */
+        header {
+            position: fixed; top: 0; width: 100%; height: var(--header-height);
+            background: rgba(11, 13, 16, 0.85); /* Mais transparência no PC */
+            backdrop-filter: blur(15px); /* Desfoque de vidro */
+            border-bottom: 1px solid rgba(0, 255, 200, 0.05);
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        header .container {
+            display: flex; justify-content: space-between; align-items: center;
+            height: 100%;
+        }
+
+        .container {
+            width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px;
+        }
+
+        /* LOGO */
+        .logo-container { display: flex; align-items: center; gap: 15px; text-decoration: none; }
+        .logo-img {
+            height: 55px; width: 55px; object-fit: cover; border-radius: 50%;
+            border: 2px solid var(--primary); 
+            box-shadow: 0 0 15px rgba(0, 255, 200, 0.2);
+            transition: var(--transition);
+        }
+        .logo-container:hover .logo-img {
+            transform: rotate(10deg);
+            box-shadow: 0 0 25px rgba(0, 255, 200, 0.5);
+        }
+
+        .logo-text {
+            font-family: 'Rajdhani', sans-serif; font-size: 1.6rem; font-weight: 700; color: #fff;
+            letter-spacing: 1px; display: flex; flex-direction: column; line-height: 1;
+        }
+        .logo-text span { color: var(--primary); font-size: 0.9rem; letter-spacing: 4px; }
+
+        /* NAV (PC) */
+        .nav-links { display: flex; gap: 40px; align-items: center; }
+        .nav-links a {
+            font-size: 1rem; font-weight: 500; color: var(--text-main);
+            position: relative; padding: 5px 0; transition: var(--transition);
+            letter-spacing: 0.5px;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px;
+            background: var(--primary); transition: var(--transition);
+            box-shadow: 0 0 10px var(--primary);
+        }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-links a:hover { color: #fff; text-shadow: 0 0 8px rgba(0,255,200,0.5); }
+
+        .btn-discord {
+            background-color: #5865F2; color: white; padding: 10px 24px;
+            border-radius: 6px; font-weight: 600; display: flex; align-items: center; gap: 10px;
+            font-size: 0.95rem; transition: var(--transition);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .btn-discord:hover { 
+            background-color: #4752c4; transform: translateY(-3px); 
+            box-shadow: 0 5px 15px rgba(88, 101, 242, 0.4);
+        }
+
+        .mobile-menu-btn { display: none; font-size: 1.5rem; color: #fff; cursor: pointer; z-index: 1002; }
+
+        /* --- HERO --- */
+        .hero {
+            min-height: calc(100vh - var(--header-height));
+            display: flex; align-items: center; padding: 60px 0;
+            position: relative;
+        }
+        .hero-content {
+            display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 60px; align-items: center;
+        }
+        .hero-text h1 {
+            font-size: 4.5rem; line-height: 1.05; margin-bottom: 25px;
+            background: linear-gradient(to right, #fff 0%, var(--primary) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(0, 255, 200, 0.15));
+        }
+        .hero-text p { 
+            font-size: 1.2rem; color: var(--text-muted); margin-bottom: 40px; 
+            max-width: 90%; line-height: 1.7;
+        }
+
+        .btn-primary {
+            background: rgba(0, 255, 200, 0.05); 
+            border: 1px solid var(--primary); color: var(--primary);
+            padding: 14px 35px; font-weight: 700; font-size: 1.1rem; border-radius: 6px;
+            display: inline-block; text-align: center; transition: var(--transition);
+            position: relative; overflow: hidden; margin-right: 15px;
+            backdrop-filter: blur(5px);
+        }
+        .btn-primary::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0,255,200,0.2), transparent);
+            transition: 0.5s;
+        }
+        .btn-primary:hover::before { left: 100%; }
+        .btn-primary:hover {
+            background: var(--primary); color: #000;
+            box-shadow: 0 0 30px rgba(0, 255, 200, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .hero-image {
+            position: relative;
+        }
+        /* Glow atrás da imagem do Hero */
+        .hero-image::before {
+            content: ''; position: absolute; top: 50%; left: 50%; 
+            transform: translate(-50%, -50%);
+            width: 80%; height: 80%;
+            background: var(--primary);
+            filter: blur(100px);
+            opacity: 0.2;
+            z-index: -1;
+            border-radius: 50%;
+        }
+
+        .hero-image img {
+            max-width: 100%; border-radius: 20px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 200, 0.3);
+            animation: float 6s ease-in-out infinite;
+            transition: var(--transition);
+        }
+        .hero-image:hover img {
+            border-color: var(--primary);
+            box-shadow: 0 0 50px rgba(0, 255, 200, 0.2);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* --- CAROUSEL STYLES --- */
+        .carousel-wrapper {
+            position: relative;
+            max-width: 100%;
+            margin-top: 40px;
+        }
+
+        .carousel-track {
+            display: flex;
+            gap: 30px; /* Mais espaço no PC */
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            padding: 40px 10px; /* Padding extra para hover effects não cortarem */
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(11, 13, 16, 0.6);
+            backdrop-filter: blur(10px);
+            color: var(--primary);
+            border: 1px solid var(--primary-dim);
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 10;
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.3s;
+            font-size: 1.2rem;
+        }
+        .carousel-btn:hover { 
+            background: var(--primary); color: #000; 
+            box-shadow: 0 0 20px var(--primary);
+            transform: translateY(-50%) scale(1.1);
+        }
+        /* Botões fora do conteúdo no PC */
+        .prev-btn { left: -60px; }
+        .next-btn { right: -60px; }
+
+
+        /* --- SECTIONS COMUM --- */
+        .services, .gallery, .feedbacks { padding: 80px 0; position: relative; }
+        
+        .section-header { 
+            text-align: center; margin-bottom: 20px; width: 100%;
+        }
+        .section-header h2 { 
+            font-size: 3rem; color: #fff; margin-bottom: 10px; 
+            text-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        .section-header span { color: var(--primary); }
+        .section-header p { color: var(--text-muted); font-size: 1.1rem; }
+
+        /* --- SERVICE CARDS (PC ENHANCED) --- */
+        .service-card {
+            flex: 0 0 340px;
+            background: rgba(21, 25, 31, 0.6); /* Transparente */
+            backdrop-filter: blur(12px); /* Efeito vidro */
+            padding: 40px 30px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+            scroll-snap-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        /* Brilho no topo do card */
+        .service-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            opacity: 0; transition: var(--transition);
+        }
+        .service-card:hover::before { opacity: 1; }
+        
+        .service-card:hover { 
+            transform: translateY(-10px); 
+            border-color: rgba(0, 255, 200, 0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 20px rgba(0,255,200,0.05);
+            background: rgba(21, 25, 31, 0.8);
+        }
+
+        .icon-box {
+            width: 60px; height: 60px; background: rgba(0, 255, 200, 0.08);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            margin-bottom: 25px; color: var(--primary); font-size: 1.5rem;
+            transition: var(--transition); border: 1px solid rgba(0, 255, 200, 0.1);
+        }
+        .service-card:hover .icon-box {
+            background: var(--primary); color: #000;
+            box-shadow: 0 0 20px var(--primary);
+            transform: rotateY(180deg);
+        }
+        .service-card:hover .icon-box i { transform: rotateY(-180deg); } /* Desvira o ícone */
+
+        .service-card h3 { font-size: 1.5rem; color: #fff; margin-bottom: 20px; }
+
+        .service-list li {
+            margin-bottom: 15px; color: #ccc; font-size: 1rem;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .service-list li i { color: var(--primary); font-size: 0.9rem; flex-shrink: 0; }
+
+        /* --- GALLERY ITEMS (PC ENHANCED) --- */
+        .gallery-item {
+            flex: 0 0 380px; /* Maior no PC */
+            height: 220px;
+            background: #000;
+            border-radius: 12px; overflow: hidden;
+            border: 1px solid #333; position: relative;
+            scroll-snap-align: center;
+            cursor: pointer;
+        }
+        .gallery-item img { 
+            width: 100%; height: 100%; object-fit: contain; transition: transform 0.5s; 
+        }
+        .gallery-item:hover { border-color: var(--primary); box-shadow: 0 0 20px rgba(0,255,200,0.15); }
+        .gallery-item:hover img { transform: scale(1.08); }
+        .gallery-item::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            opacity: 0; transition: 0.3s;
+        }
+        .gallery-item:hover::after { opacity: 1; }
+        /* Texto sobreposto no hover */
+        .gallery-item::before {
+            content: 'Ver Detalhes'; position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+            color: #fff; font-family: 'Rajdhani'; font-weight: 700; z-index: 2;
+            opacity: 0; transition: 0.4s; text-transform: uppercase; letter-spacing: 2px;
+        }
+        .gallery-item:hover::before { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+
+        /* --- FEEDBACK ITEMS (PC ENHANCED) --- */
+        .feedback-item {
+            flex: 0 0 280px; 
+            height: 500px; /* Maior no PC */
+            background: #050505;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            scroll-snap-align: center;
+            transition: var(--transition);
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .feedback-item img {
+            width: 100%; height: 100%; object-fit: contain; transition: transform 0.5s;
+        }
+        .feedback-item:hover { 
+            transform: translateY(-10px); 
+            border-color: var(--primary); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 20px rgba(0,255,200,0.2);
+        }
+
+        /* --- SAFETY --- */
+        .safety-section { padding: 80px 20px; margin-top: 40px; }
+        .safety-box {
+            background: rgba(11, 13, 16, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--primary-dim); border-radius: 20px;
+            padding: 60px 40px; text-align: center; position: relative; overflow: hidden;
+            max-width: 900px; margin: 0 auto;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+        }
+        .safety-box::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            padding: 50px 20px; text-align: center; color: #666;
+            font-size: 0.9rem; border-top: 1px solid #1a1d24; background: #050505;
+        }
+
+        /* --- RESPONSIVE / MOBILE FIXES --- */
+        /* Aqui garantimos que o Mobile continue perfeito como estava */
+        @media (max-width: 900px) {
+            .hero-text h1 { font-size: 2.8rem; }
+            .hero-content { grid-template-columns: 1fr; text-align: center; gap: 40px; }
+            .hero-image { order: -1; }
+            .hero-image img { max-height: 380px; }
+            .btn-primary { margin-bottom: 10px; width: 100%; margin-right: 0; }
+            
+            .carousel-btn { display: none; } /* Esconde botões no tablet/mobile */
+            .prev-btn, .next-btn { display: none; }
+            
+            .service-card { flex: 0 0 85%; }
+            .gallery-item { flex: 0 0 85%; }
+            .feedback-item { flex: 0 0 75%; height: 450px; }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn { display: block; }
+            .nav-links {
+                position: fixed; top: 0; right: -100%; width: 80%; height: 100vh;
+                background: rgba(11, 13, 16, 0.98); backdrop-filter: blur(15px);
+                flex-direction: column; justify-content: center; transition: 0.4s;
+                border-left: 1px solid var(--primary-dim); box-shadow: -10px 0 30px rgba(0,0,0,0.8);
+            }
+            .nav-links.active { right: 0; }
+            .nav-links a { font-size: 1.4rem; margin: 15px 0; }
+            
+            /* Ajuste fino para não cortar carrossel no mobile */
+            .carousel-track { padding: 20px 20px; gap: 15px; }
+            .container { padding: 0 15px; }
+            .section-header h2 { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-bg"></canvas>
+
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <a href="#" class="logo-container">
+                <img src="https://i.supaimg.com/d33d54d8-84b3-4f27-8e0a-ce37fa94ca2b.jpg" alt="Xiao Service Logo" class="logo-img">
+                <div class="logo-text">XIAO <span>SERVICE</span></div>
+            </a>
+            <div class="mobile-menu-btn" onclick="toggleMenu()"><i class="fa-solid fa-bars"></i></div>
+            <nav class="nav-links" id="navLinks">
+                <a href="#hero" onclick="toggleMenu()">Início</a>
+                <a href="#services" onclick="toggleMenu()">Serviços</a>
+                <a href="#gallery" onclick="toggleMenu()">Galeria</a>
+                <a href="#feedbacks" onclick="toggleMenu()">Feedbacks</a>
+                <a href="https://discord.gg/6vWpRjyJT" target="_blank" onclick="toggleMenu()" class="btn-discord" style="width: auto; justify-content: center;">
+                    <i class="fa-brands fa-discord"></i> Discord
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero" id="hero">
+        <div class="container hero-content">
+            <div class="hero-text">
+                <h1>FARM DE GIROS &<br>EVOLUÇÃO MANUAL</h1>
+                <p>Precisa farmar Gemas Essenciais para garantir o próximo personagem? Deixe o trabalho pesado comigo. Exploração, Abismo e Farm 100% manual e seguro.</p>
+                <div>
+                    <a href="#services" class="btn-primary">Ver Tabela</a>
+                    <a href="https://discord.gg/6vWpRjyJT" target="_blank" class="btn-primary" style="border-color: #5865F2; color: #5865F2;">
+                        <i class="fa-brands fa-discord"></i> Servidor Discord
+                    </a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="https://i.supaimg.com/065043ad-21a1-417b-85d7-44e3193a0d3b.gif" alt="Xiao Banner">
+            </div>
+        </div>
+    </section>
+
+    <!-- Serviços (Carrossel) -->
+    <section class="services" id="services">
+        <div class="container">
+            <div class="section-header">
+                <h2>O QUE EU <span>FAÇO</span></h2>
+                <p>Arraste ou use as setas para ver mais</p>
+            </div>
+
+            <div class="carousel-wrapper">
+                <button class="carousel-btn prev-btn" onclick="scrollCarousel('services-track', -360)"><i class="fa-solid fa-chevron-left"></i></button>
+                
+                <div class="carousel-track" id="services-track">
+                     <!-- Farm de Giros -->
+                    <div class="service-card">
+                        <div class="icon-box"><i class="fa-solid fa-gem"></i></div>
+                        <h3>Farm de Giros</h3>
+                        <ul class="service-list">
+                            <li><i class="fa-solid fa-check"></i> Missões de Mundo</li>
+                            <li><i class="fa-solid fa-check"></i> Eventos Temporários</li>
+                            <li><i class="fa-solid fa-check"></i> Limpeza de Baús</li>
+                            <li><i class="fa-solid fa-check"></i> Conquistas Fáceis</li>
+                        </ul>
+                    </div>
+
+                    <!-- Exploração -->
+                    <div class="service-card">
+                        <div class="icon-box"><i class="fa-solid fa-map"></i></div>
+                        <h3>Exploração 100%</h3>
+                        <ul class="service-list">
+                            <li><i class="fa-solid fa-check"></i> Todos os Oculus</li>
+                            <li><i class="fa-solid fa-check"></i> Puzzles Complexos</li>
+                            <li><i class="fa-solid fa-check"></i> Teleportes</li>
+                            <li><i class="fa-solid fa-check"></i> Árvores (Vanarana)</li>
+                        </ul>
+                    </div>
+
+                    <!-- Manutenção -->
+                    <div class="service-card">
+                        <div class="icon-box"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                        <h3>Manutenção</h3>
+                        <ul class="service-list">
+                            <li><i class="fa-solid fa-check"></i> Abismo Espiral 36*</li>
+                            <li><i class="fa-solid fa-check"></i> Gastar Resina</li>
+                            <li><i class="fa-solid fa-check"></i> Farm de Artefatos</li>
+                            <li><i class="fa-solid fa-check"></i> Upar Chars (80/90)</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Teatro Imaginário -->
+                     <div class="service-card">
+                        <div class="icon-box"><i class="fa-solid fa-mask"></i></div>
+                        <h3>Teatro Imaginário</h3>
+                        <ul class="service-list">
+                            <li><i class="fa-solid fa-check"></i> Modo Completo</li>
+                            <li><i class="fa-solid fa-check"></i> Todas as Estrelas</li>
+                            <li><i class="fa-solid fa-check"></i> Farm de Flores</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <button class="carousel-btn next-btn" onclick="scrollCarousel('services-track', 360)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Galeria (Carrossel) -->
+    <section class="gallery" id="gallery">
+        <div class="container">
+            <div class="section-header">
+                <h2>TRABALHOS <span>REALIZADOS</span></h2>
+            </div>
+            
+            <div class="carousel-wrapper">
+                <button class="carousel-btn prev-btn" onclick="scrollCarousel('gallery-track', -400)"><i class="fa-solid fa-chevron-left"></i></button>
+                
+                <div class="carousel-track" id="gallery-track">
+                    <div class="gallery-item"><img src="1000088644.png" alt="Print 1"></div>
+                    <div class="gallery-item"><img src="1000088643.png" alt="Print 2"></div>
+                    <div class="gallery-item"><img src="1000088642.png" alt="Print 3"></div>
+                    <div class="gallery-item"><img src="1000088644.png" alt="Print 4"></div>
+                </div>
+
+                <button class="carousel-btn next-btn" onclick="scrollCarousel('gallery-track', 400)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feedbacks (CARROSSEL) -->
+    <section class="feedbacks" id="feedbacks">
+        <div class="container">
+            <div class="section-header">
+                <h2>CLIENTES <span>SATISFEITOS</span></h2>
+                <p>Veja o que dizem sobre meus serviços</p>
+            </div>
+            
+            <div class="carousel-wrapper">
+                <button class="carousel-btn prev-btn" onclick="scrollCarousel('feedbacks-track', -300)"><i class="fa-solid fa-chevron-left"></i></button>
+                
+                <div class="carousel-track" id="feedbacks-track">
+                    <div class="feedback-item">
+                        <img src="https://i.supaimg.com/44316212-32c1-4c59-a79f-9b2e2de9a9eb.jpg" alt="Feedback Cliente 1">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="https://i.supaimg.com/2a089db6-50fa-4254-8c8a-3516f69821cf.jpg" alt="Feedback Cliente 2">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="https://i.supaimg.com/675f2060-bbe9-45cd-9236-800aff6608bc.jpg" alt="Feedback Cliente 3">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="https://i.supaimg.com/2f68294c-a6d7-4ef4-a5fb-afd00ab1a31e.jpg" alt="Feedback Cliente 4">
+                    </div>
+                </div>
+
+                <button class="carousel-btn next-btn" onclick="scrollCarousel('feedbacks-track', 300)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Segurança -->
+    <section class="safety-section" id="contact">
+        <div class="container">
+            <div class="safety-box">
+                <i class="fa-solid fa-user-shield" style="font-size: 3rem; color: var(--primary); margin-bottom: 25px;"></i>
+                <h2>Processo 100% Seguro</h2>
+                <p style="margin: 15px auto; color: #ccc; line-height: 1.6; max-width: 700px; font-size: 1.1rem;">
+                    Todo o serviço é realizado de forma <strong>totalmente manual</strong>, jogando diretamente na sua conta como se fosse você. <br>
+                    <span style="color: var(--primary); font-weight: bold;">🚫 Zero uso de Scripts, Bots ou Hacks.</span>
+                </p>
+                <br>
+                <a href="https://discord.gg/6vWpRjyJT" target="_blank" class="btn-primary" style="background: var(--secondary); border-color: var(--secondary); color: #fff;">
+                    Solicitar Orçamento
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>Xiao Service © 2025</p>
+            <p style="font-size: 0.8rem; opacity: 0.6; margin-top: 5px;">Não afiliado à HoYoverse.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Menu Mobile
+        const navLinks = document.getElementById('navLinks');
+        const menuIcon = document.querySelector('.mobile-menu-btn i');
+        function toggleMenu() {
+            navLinks.classList.toggle('active');
+            menuIcon.classList.toggle('fa-bars');
+            menuIcon.classList.toggle('fa-xmark');
+        }
+
+        // Função para rolar o carrossel
+        function scrollCarousel(elementId, amount) {
+            const container = document.getElementById(elementId);
+            container.scrollBy({
+                left: amount,
+                behavior: 'smooth'
+            });
+        }
+
+        // Partículas Background
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles = [];
+
+        function resize() { width = window.innerWidth; height = window.innerHeight; canvas.width = width; canvas.height = height; }
+        window.addEventListener('resize', resize); resize();
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * width; this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5; this.vy = (Math.random() - 1) * 0.8; 
+                this.size = Math.random() * 2 + 0.5; this.alpha = Math.random() * 0.4 + 0.1;
+            }
+            update() { this.x += this.vx; this.y += this.vy; if (this.y < 0) this.reset(); }
+            draw() {
+                ctx.fillStyle = `rgba(0, 255, 200, ${this.alpha})`;
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+        function initParticles() { particles = []; for(let i=0; i<50; i++) particles.push(new Particle()); }
+        function animate() { ctx.clearRect(0,0,width,height); particles.forEach(p=>{p.update();p.draw();}); requestAnimationFrame(animate); }
+        initParticles(); animate();
+
+        // Scroll Reveal
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1'; entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.service-card, .gallery-item, .feedback-item, .safety-box').forEach(el => {
+            el.style.opacity = '0'; el.style.transform = 'translateY(30px)'; el.style.transition = 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)'; observer.observe(el);
+        });
+    </script>
+</body>
+</html>
